@@ -31,6 +31,8 @@
 	<filter-mapping>
 		<filter-name>org.nextframework.web.WebContextFilter</filter-name>
 		<url-pattern>/*</url-pattern>
+		<dispatcher>REQUEST</dispatcher>
+		<dispatcher>ERROR</dispatcher>
 	</filter-mapping>
 
 	<jsp-config>

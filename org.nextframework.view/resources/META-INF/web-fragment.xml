@@ -25,6 +25,8 @@
 	<filter-mapping>
 		<filter-name>nextFilter</filter-name>
 		<url-pattern>/*</url-pattern>
+		<dispatcher>REQUEST</dispatcher>
+		<dispatcher>ERROR</dispatcher>
 	</filter-mapping>
 
 	<!-- Servlet that redirects requests from select-one and select-new input buttons -->
