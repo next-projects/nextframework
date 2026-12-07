@@ -23,109 +23,46 @@
  */
 package org.nextframework.exception;
 
-import java.util.Arrays;
-
-import org.nextframework.util.Util;
 import org.springframework.context.MessageSourceResolvable;
-import org.springframework.util.ObjectUtils;
 
-public class BusinessException extends ApplicationException implements MessageSourceResolvable {
+public class BusinessException extends MessageSourceResolvableException {
 
 	private static final long serialVersionUID = 1L;
 
-	private MessageSourceResolvable resolvable;
-	private String mensagem;
-
-	public BusinessException() {
-		super();
-		this.mensagem = "";
-	}
-
-	public BusinessException(String code) {
-		this(code, null, null);
-	}
-
-	public BusinessException(String code, Object[] arguments) {
-		this(code, arguments, null);
-	}
-
-	public BusinessException(String code, Object[] arguments, String defaultMessage) {
-		this(Util.objects.newMessage(code, arguments, defaultMessage));
-	}
-
-	public BusinessException(MessageSourceResolvable msr) {
-		super();
-		this.resolvable = msr;
-		this.mensagem = msr.toString();
-	}
-
 	public BusinessException(Throwable cause) {
 		super(cause);
-		this.mensagem = "";
 	}
 
 	public BusinessException(Throwable cause, String code) {
-		this(cause, code, null, null);
+		super(cause, code);
 	}
 
 	public BusinessException(Throwable cause, String code, Object[] arguments) {
-		this(cause, code, arguments, null);
+		super(cause, code, arguments);
 	}
 
 	public BusinessException(Throwable cause, String code, Object[] arguments, String defaultMessage) {
-		this(cause, Util.objects.newMessage(code, arguments, defaultMessage));
+		super(cause, code, arguments, defaultMessage);
 	}
 
 	public BusinessException(Throwable cause, MessageSourceResolvable msr) {
-		super(cause);
-		this.resolvable = msr;
-		this.mensagem = msr.toString();
+		super(cause, msr);
 	}
 
-	@Override
-	public String getMessage() {
-		return this.mensagem;
+	public BusinessException(String code) {
+		super(code);
 	}
 
-	public MessageSourceResolvable getResolvable() {
-		return resolvable;
+	public BusinessException(String code, Object[] arguments) {
+		super(code, arguments);
 	}
 
-	@Override
-	public String[] getCodes() {
-		return this.resolvable != null ? this.resolvable.getCodes() : null;
+	public BusinessException(String code, Object[] arguments, String defaultMessage) {
+		super(code, arguments, defaultMessage);
 	}
 
-	@Override
-	public Object[] getArguments() {
-		return this.resolvable != null ? this.resolvable.getArguments() : null;
-	}
-
-	@Override
-	public String getDefaultMessage() {
-		return this.resolvable != null ? this.resolvable.getDefaultMessage() : null;
-	}
-
-	@Override
-	public boolean equals(Object other) {
-		if (this == other) {
-			return true;
-		}
-		if (!(other instanceof BusinessException)) {
-			return false;
-		}
-		BusinessException otherResolvable = (BusinessException) other;
-		return ObjectUtils.nullSafeEquals(getCodes(), otherResolvable.getCodes()) &&
-				ObjectUtils.nullSafeEquals(getArguments(), otherResolvable.getArguments()) &&
-				ObjectUtils.nullSafeEquals(getDefaultMessage(), otherResolvable.getDefaultMessage());
-	}
-
-	@Override
-	public int hashCode() {
-		int hashCode = Arrays.hashCode(getCodes());
-		hashCode = 29 * hashCode + Arrays.hashCode(getArguments());
-		hashCode = 29 * hashCode + ObjectUtils.nullSafeHashCode(getDefaultMessage());
-		return hashCode;
+	public BusinessException(MessageSourceResolvable msr) {
+		super(msr);
 	}
 
 }
