@@ -1,8 +1,12 @@
 package org.nextframework.controller.json;
 
 import java.io.IOException;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Locale;
+
+import org.nextframework.context.NotInNextContextException;
+import org.nextframework.core.standard.Next;
+import org.nextframework.util.Util;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -28,24 +32,13 @@ class ThrowableSerializer extends JsonSerializer<Throwable> {
 	}
 
 	private String getFullExceptionMessages(Throwable t) {
-		String txt = "";
-		Set<Throwable> allCauses = new HashSet<Throwable>(); //para evitar recursividade
-		Throwable cause = t;
-		String lastMsg = null;
-		do {
-			String msg = cause.getMessage() != null ? cause.getMessage() : cause.toString();
-			if (lastMsg == null || !msg.equals(lastMsg)) {
-				txt += (txt.length() > 0 ? " --> " : "") + msg;
-			}
-			lastMsg = msg;
-			cause = cause.getCause();
-			if (allCauses.contains(cause)) {
-				cause = null;
-			} else {
-				allCauses.add(cause);
-			}
-		} while (cause != null);
-		return txt;
+		Locale locale = LocaleContextHolder.getLocale();
+		try {
+			locale = Next.getRequestContext().getLocale();
+		} catch (NotInNextContextException e) {
+			// Serialization can also be used outside a Next request.
+		}
+		return Util.exceptions.getExceptionDescription(t, true, true, locale);
 	}
 
 }

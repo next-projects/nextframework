@@ -8,6 +8,8 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.nextframework.services"/>
+	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/org.nextframework.context"/>
+	<classpathentry exported="true" kind="lib" path="lib/hibernate-community-dialects-7.2.5.Final.jar" sourcepath="lib/src/hibernate-community-dialects-7.2.5.Final-sources.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/dom4j-2.2.0.jar" sourcepath="lib/src/dom4j-2.2.0-sources.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/hibernate-commons-annotations-7.0.3.Final.jar" sourcepath="lib/src/hibernate-commons-annotations-7.0.3.Final-sources.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/jakarta.persistence-api-3.2.0.jar" sourcepath="lib/src/jakarta.persistence-api-3.2.0-sources.jar"/>

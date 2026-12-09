@@ -100,6 +100,18 @@ Util.exceptions.getRootCause(exception);
 
 ## Exceptions
 
+`Util.exceptions.getExceptionDescription(exception, includeCauses, tryFriendlyMessage, locale)` centralizes diagnostic
+and user-facing exception descriptions. Existing overloads use `tryFriendlyMessage = false` and retain diagnostic text.
+With `true`, it first concatenates every eligible message in the chain, skipping technical wrappers without stopping traversal.
+An exception is eligible when it implements Spring `MessageSourceResolvable`, is an `ApplicationException` or
+`BusinessException`, or its class (including a superclass) has a known i18n entry. A known class translation authorizes
+the full exception message, even if it contains technical text. Empty class translations also count as known entries.
+Resolvable messages use their i18n text when available, otherwise the existing message fallback applies.
+`ApplicationException` messages are always included. Cause cycles are detected by identity.
+If that produces no description, the same method automatically falls back to normal description with
+`tryFriendlyMessage = false`, preserving `includeCauses` and locale. Callers need only invoke it once with `true`.
+With `includeCauses = false`, only the supplied exception is considered. Descriptions never modify the exception chain.
+
 Framework exception hierarchy:
 
 | Exception | Usage |

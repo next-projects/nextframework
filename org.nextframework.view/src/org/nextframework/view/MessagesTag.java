@@ -24,16 +24,13 @@
 package org.nextframework.view;
 
 import java.io.IOException;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 import org.nextframework.bean.BeanDescriptor;
 import org.nextframework.bean.BeanDescriptorFactory;
 import org.nextframework.bean.PropertyDescriptor;
 import org.nextframework.controller.MultiActionController;
-import org.nextframework.controller.crud.CrudException;
 import org.nextframework.core.standard.Message;
 import org.nextframework.core.standard.MessageType;
 import org.nextframework.core.standard.Next;
@@ -45,6 +42,7 @@ import org.springframework.context.NoSuchMessageException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.web.util.HtmlUtils;
 
 /**
  * @author rogelgarcia and marcusabreu
@@ -292,14 +290,6 @@ public class MessagesTag extends BaseTag {
 		}
 	}
 
-	private String resolveException(Throwable exception, Locale locale) {
-		try {
-			return Util.exceptions.getExceptionDescription(exception, false, locale);
-		} catch (NoSuchMessageException e) {
-			return Util.exceptions.getExceptionDescription(e, locale);
-		}
-	}
-
 	private String escapeText(String string) {
 		return string.replace("\\", "\\\\").replace("\"", "\\\"").replace('\r', ' ').replace('\n', ' ');
 	}
@@ -307,32 +297,7 @@ public class MessagesTag extends BaseTag {
 	protected String convertToMessage(Object source, Locale locale) {
 
 		if (source instanceof Throwable) {
-
-			StringBuilder builder = new StringBuilder();
-			Throwable exception = (Throwable) source;
-			if (exception instanceof CrudException) {
-				exception = ((CrudException) exception).getCause();
-			}
-
-			String sc1 = exceptionClass != null ? " class='" + exceptionClass + "'" : "";
-			String exceptionDesc = resolveException(exception, locale);
-			builder.append("<span" + sc1 + ">" + exceptionDesc + "</span>");
-
-			Set<Throwable> allCauses = new HashSet<Throwable>();
-			allCauses.add(exception);
-			Throwable cause = exception.getCause();
-			while (cause != null && !allCauses.contains(cause)) {
-
-				String sc2 = exceptionCauseClass != null ? " class='" + exceptionCauseClass + "'" : "";
-				exceptionDesc = resolveException(cause, locale);
-				builder.append("<ul><li" + sc2 + ">" + exceptionDesc + "</li></ul>");
-
-				allCauses.add(cause);
-				cause = cause.getCause();
-
-			}
-
-			return builder.toString();
+			return HtmlUtils.htmlEscape(Util.exceptions.getExceptionDescription((Throwable) source, true, true, locale));
 
 		} else if (source instanceof MessageSourceResolvable) {
 

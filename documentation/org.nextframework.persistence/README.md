@@ -221,3 +221,35 @@ config.setCollectionFetcher("myContext", collectionFetcherFactory);
 config.setRemoveAccentFunction("UNACCENT");  // PostgreSQL
 ```
 
+## SQL Server dialect and user-facing integrity messages
+
+Configure `hibernate.dialect` as `org.nextframework.persistence.hibernate.NextSQLServerDialect`.
+This dialect extends Hibernate's `SQLServerLegacyDialect`, retaining the INTEGER and `datediff` customizations
+previously owned by the ERP. The `hibernate-community-dialects` dependency is owned and exported by this module. This module also declares its dependency on `next.context` for user-message contracts and bean labels.
+
+`SQLServerExceptionConversionDelegate` recognizes SQL Server codes 547 (reference/check), 515 (required value),
+2601 and 2627 (duplicate value), including JDBC batch exception chains. Unrecognized errors continue through
+the standard dialect and Hibernate converters, including lock/deadlock handling.
+
+Recognized errors are `UserMessageConstraintViolationException` instances: Hibernate constraint violations
+that preserve the original SQLException, SQL, constraint name and constraint kind, and implement Spring `MessageSourceResolvable`.
+Entity/property arguments use bean dictionary keys when mappings can be identified. Otherwise generic labels
+are used. No extra database connections or metadata queries are performed. English and Portuguese SQL Server
+detail formats are recognized where available.
+
+The application's message source must provide these keys (Sliic supplies them in `messages-error*.properties`):
+
+- `persistence.delete.referenced`: deleted entity and dependent entity labels.
+- `persistence.delete.requiredReference`: deleted entity and entity with the mandatory reference.
+- `persistence.reference.invalid`: entity being saved and referenced entity labels.
+- `persistence.required`: required property label.
+- `persistence.duplicate` and `persistence.integrity`: general integrity messages.
+- `persistence.record` and `persistence.requiredField`: generic fallback labels.
+
+`ExceptionUtils.getExceptionDescription` with `tryFriendlyMessage = true` first concatenates eligible messages while
+skipping unrecognized technical wrappers and causes, falling back internally to normal description if none result.
+The general `DataIntegrityViolationException` class must not have an i18n
+entry if its technical message should be excluded. A known class entry opts the entire exception message into display.
+Diagnostic descriptions, DAO methods, HibernateTemplate and transaction
+handling remain unchanged. Deploy the updated NextFramework persistence/context/controller/view modules together.
+

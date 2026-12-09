@@ -30,16 +30,18 @@ public class MessageSourceResolvableException extends ApplicationException imple
 
 	private static final long serialVersionUID = 1L;
 
-	private MessageSourceResolvable resolvable;
-	private String mensagem;
+	private final MessageSourceResolvable resolvable;
+	private final String mensagem;
 
 	public MessageSourceResolvableException() {
 		super();
+		this.resolvable = null;
 		this.mensagem = "";
 	}
 
 	public MessageSourceResolvableException(Throwable cause) {
 		super(cause);
+		this.resolvable = null;
 		this.mensagem = super.getMessage();
 	}
 

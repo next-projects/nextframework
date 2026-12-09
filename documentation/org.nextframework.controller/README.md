@@ -4,6 +4,13 @@
 
 Web MVC framework built on Spring MVC. Provides multi-action controllers where a single class handles multiple HTTP requests via action methods, with built-in support for CRUD operations, form binding, validation, and various view types.
 
+Throwable JSON serialization and controller exception headers use
+`ExceptionUtils.getExceptionDescription(exception, true, true, locale)` to concatenate friendly messages and omit
+unrecognized technical wrappers and causes when eligible messages are found. Eligibility follows ExceptionUtils's shared rules.
+JSON uses the Next request locale, falling back to Spring's locale context outside a Next request.
+JSON retains the `error` field, with messages separated by ` -> `. If no friendly description results,
+ExceptionUtils automatically returns the normal description. Callers do not perform a second fallback invocation.
+
 ```java
 @Controller(path = "/admin/products")
 public class ProductController extends MultiActionController {

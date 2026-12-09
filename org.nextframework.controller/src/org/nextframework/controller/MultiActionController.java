@@ -1060,7 +1060,7 @@ public class MultiActionController extends AbstractController {
 			return invokeExceptionHandler(handler, request, ex);
 		}
 		// If we get here, there was no custom handler
-		String exMsg = Util.exceptions.getExceptionDescription(ex, false, request.getLocale());
+		String exMsg = Util.exceptions.getExceptionDescription(ex, true, true, request.getLocale());
 		if (ex instanceof Exception) {
 			request.getServletResponse().addHeader("EX-MESSAGE", exMsg);
 			throw (Exception) ex;

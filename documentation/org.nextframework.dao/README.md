@@ -17,6 +17,8 @@ Person loaded = personDAO.loadById(1L);
 List<Person> all = personDAO.findAll();
 ```
 
+SQL Server dialect and integrity conversion are provided by [next.persistence](../org.nextframework.persistence/README.md).
+
 ## GenericDAO
 
 Extend for any entity to get full CRUD support:

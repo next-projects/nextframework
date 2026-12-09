@@ -4,6 +4,10 @@
 
 Comprehensive JSP tag library framework providing UI components for web applications. Features automatic template rendering, bean introspection, AJAX support, and high-level view abstractions.
 
+`MessagesTag` (`n:messages`) uses `ExceptionUtils.getExceptionDescription(exception, true, true, locale)` for errors.
+The resulting chain includes eligible friendly messages and is HTML-escaped, without separately rendering
+technical causes. If no friendly description results, ExceptionUtils automatically supplies the normal description.
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │  Tag Libraries                                                   │
