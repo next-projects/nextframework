@@ -83,7 +83,7 @@ public class LinkTag extends BaseTag {
 
 		if (tipo == Type.BUTTON) {
 			boolean disabled = "disabled".equals(getDynamicAttributesMap().get("disabled"));
-			boolean enabled = "false".equals(getDynamicAttributesMap().get("disabled"));
+			boolean enabled = "false".equals(getDynamicAttributesMap().get("disabled")) || Boolean.FALSE.equals(getDynamicAttributesMap().get("disabled"));
 
 			if (!enabled) {
 				PropertyConfigTag propertyConfig = findParent(PropertyConfigTag.class);
