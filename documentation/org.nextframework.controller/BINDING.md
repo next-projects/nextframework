@@ -417,13 +417,9 @@ public ModelAndView save(WebRequestContext request, Product product) {
 }
 ```
 
-### Suppress Validation
+### Disable Validation for an Action
 
-```html
-<input type="hidden" name="suppressValidation" value="true"/>
-```
-
-Or in controller:
+Validation policy is defined by the server-side action. Request parameters cannot disable validation for a validating action.
 
 ```java
 @Command(validate = false)

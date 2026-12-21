@@ -4,7 +4,6 @@
 
 <form method="${tag.method}" enctype="${tag.enctype}" name="${tag.name}" action="${tag.url}" ${tag.dynamicAttributesToString} onsubmit="return false;" >
 	<input type="hidden" name="${tag.actionParameter}" value="${tag.action}"/>
-	<input type="hidden" name="suppressValidation" value="false"/>
 	<input type="hidden" name="suppressErrors" value="false"/>
 	<script language="javascript">
 

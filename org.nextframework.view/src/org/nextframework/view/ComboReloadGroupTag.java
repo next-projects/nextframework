@@ -153,7 +153,6 @@ public class ComboReloadGroupTag extends BaseTag implements LogicalTag {
 		builder.append("		" + formTag.getName() + "." + MultiActionController.ACTION_PARAMETER + ".value = '" + action + "';\n");
 		builder.append("		" + formTag.getName() + ".validate = 'false';\n");
 		builder.append("		" + formTag.getName() + ".suppressErrors.value = 'true';\n");
-		builder.append("		" + formTag.getName() + ".suppressValidation.value = 'true';\n");
 		builder.append("		" + formTag.getSubmitFunction() + "();\n");
 		builder.append("	}\n");
 		builder.append("</script>");

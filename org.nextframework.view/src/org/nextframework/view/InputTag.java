@@ -297,7 +297,6 @@ public class InputTag extends BaseTag {
 			onchangestring = form.getName() + "." + MultiActionController.ACTION_PARAMETER + ".value = '" + (lastAction != null ? lastAction : "") + "';" +
 					form.getName() + ".validate = 'false';" +
 					form.getName() + ".suppressErrors.value = 'true';" +
-					form.getName() + ".suppressValidation.value = 'true';" +
 					form.getSubmitFunction() + "()";
 		} else {
 			ComboReloadGroupTag comboReloadGroupTag = findParent(ComboReloadGroupTag.class);

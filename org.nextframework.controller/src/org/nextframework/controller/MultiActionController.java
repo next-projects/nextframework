@@ -169,8 +169,6 @@ public class MultiActionController extends AbstractController {
 
 	public static final String SUPPRESS_ERRORS = "suppressErrors";
 
-	private static final String SUPPRESS_VALIDATION = "suppressValidation";
-
 	public static final String ACTION_PARAMETER = "ACTION";
 
 	@Deprecated
@@ -914,17 +912,15 @@ public class MultiActionController extends AbstractController {
 	}
 
 	protected void validate(WebRequestContext request, Object command, ServletRequestDataBinder binder) {
-		if (!suppressValidation(request, command)) {
-			BindException errors = new BindException(binder.getBindingResult());
-			ObjectAnnotationValidator objectAnnotationValidator = new ObjectAnnotationValidator(ServiceFactory.getService(ValidatorRegistry.class), request.getServletRequest());
-			objectAnnotationValidator.validate(command, errors);
-			String acao = request.getParameter(ACTION_PARAMETER);
-			validate(command, errors, acao);
-			if (this.validators != null) {
-				for (int i = 0; i < this.validators.length; i++) {
-					if (this.validators[i].supports(command.getClass())) {
-						ValidationUtils.invokeValidator(this.validators[i], command, errors);
-					}
+		BindException errors = new BindException(binder.getBindingResult());
+		ObjectAnnotationValidator objectAnnotationValidator = new ObjectAnnotationValidator(ServiceFactory.getService(ValidatorRegistry.class), request.getServletRequest());
+		objectAnnotationValidator.validate(command, errors);
+		String acao = request.getParameter(ACTION_PARAMETER);
+		validate(command, errors, acao);
+		if (this.validators != null) {
+			for (int i = 0; i < this.validators.length; i++) {
+				if (this.validators[i].supports(command.getClass())) {
+					ValidationUtils.invokeValidator(this.validators[i], command, errors);
 				}
 			}
 		}
@@ -937,14 +933,6 @@ public class MultiActionController extends AbstractController {
 	 */
 	protected void validate(Object obj, BindException errors, String action) {
 
-	}
-
-	protected boolean suppressValidation(WebRequestContext request, Object command) {
-		String suppress = request.getParameter(SUPPRESS_VALIDATION);
-		if ("true".equalsIgnoreCase(suppress)) {
-			return true;
-		}
-		return false;
 	}
 
 	/**

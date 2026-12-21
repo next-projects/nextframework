@@ -724,17 +724,17 @@ public class MultiActionControllerEndToEndTest {
 	}
 
 	@Test
-	public void testValidation_suppressValidation_skipsValidation() throws Exception {
+	public void testValidation_suppressValidationParameterCannotSkipValidation() throws Exception {
 		MockHttpServletRequest request = createRequest();
 		request.setParameter("ACTION", "save");
 		request.setParameter("suppressValidation", "true");
-		request.setParameter("_name", ""); // marker present but validation suppressed
+		request.setParameter("_name", "");
 		MockHttpServletResponse response = createResponse();
 
 		ModelAndView mv = handle(request, response);
 
 		assertNotNull(mv);
-		assertEquals("successView", mv.getViewName());
+		assertEquals("formView", mv.getViewName());
 	}
 
 	// ============================================================

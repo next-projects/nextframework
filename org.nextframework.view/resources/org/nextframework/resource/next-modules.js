@@ -1135,12 +1135,11 @@ NextDomForm.prototype.setProperty = function(name, value){
 }
 
 /**
- * Remove os campos ACAO, suppressValidation, supperssErrors
+ * Remove os campos ACAO e suppressErrors
  */
 NextDomForm.prototype.removeSystemFields = function(){
 	this.removeField('ACAO');
 	this.removeField('ACTION');
-	this.removeField('suppressValidation');
 	this.removeField('suppressErrors');
 }
 
@@ -1713,7 +1712,6 @@ NextAjax.prototype.getFormData = function(formName){
 	var formData = new FormData(form.formElement);
 	formData.delete("ACAO");
 	formData.delete("ACTION");
-	formData.delete("suppressValidation");
 	formData.delete("suppressErrors");
 	return formData;
 }

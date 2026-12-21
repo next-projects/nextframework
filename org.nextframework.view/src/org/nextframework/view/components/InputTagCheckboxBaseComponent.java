@@ -12,7 +12,6 @@ public class InputTagCheckboxBaseComponent extends InputTagComponent {
 			FormTag form = inputTag.findParent(FormTag.class, true);
 			onchangestring = form.getName() + ".validate = 'false'; " +
 					form.getName() + ".suppressErrors.value = 'true';" +
-					form.getName() + ".suppressValidation.value = 'true';" +
 					form.getSubmitFunction() + "()";
 		} else {
 			ComboReloadGroupTag comboReloadGroupTag = inputTag.findParent(ComboReloadGroupTag.class);
