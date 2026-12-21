@@ -29,6 +29,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -49,7 +50,6 @@ import javax.tools.ToolProvider;
  */
 public class JavaSourceCompiler {
 
-	private static List<JavaFileObject> compiledFiles = new ArrayList<JavaFileObject>();
 	private static final Map<ClassLoader, WeakReference<MemoryClassLoader>> generatedClassLoaders = Collections.synchronizedMap(new WeakHashMap<ClassLoader, WeakReference<MemoryClassLoader>>());
 
 	/**
@@ -86,7 +86,7 @@ public class JavaSourceCompiler {
 
 			JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
 			StandardJavaFileManager standardFileManager = compiler.getStandardFileManager(null, null, null);
-			memoryManager = new MemoryJavaOutputFileManager(standardFileManager, compiledFiles);
+			memoryManager = new MemoryJavaOutputFileManager(standardFileManager, getVisibleCompiledFiles(classLoader, memoryClassLoader));
 
 			DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
 
@@ -100,9 +100,7 @@ public class JavaSourceCompiler {
 			}
 
 			for (MemoryJavaOutputFileObject javaFileObject : memoryManager.getOutputs()) {
-				compiledFiles.add(javaFileObject);
-				byte[] byteArray = javaFileObject.toByteArray();
-				memoryClassLoader.addClass(javaFileObject.getClassName(), byteArray);
+				memoryClassLoader.addClass(javaFileObject);
 			}
 
 			return memoryClassLoader.loadClass(className);
@@ -132,18 +130,42 @@ public class JavaSourceCompiler {
 		return memoryClassLoader;
 	}
 
+	private static List<JavaFileObject> getVisibleCompiledFiles(ClassLoader classLoader, MemoryClassLoader targetClassLoader) {
+		Map<String, JavaFileObject> visibleFiles = new LinkedHashMap<>();
+		targetClassLoader.addCompiledFilesTo(visibleFiles);
+		ClassLoader current = classLoader;
+		while (current != null) {
+			if (current instanceof MemoryClassLoader && current != targetClassLoader) {
+				((MemoryClassLoader) current).addCompiledFilesTo(visibleFiles);
+			}
+			current = current.getParent();
+		}
+		return new ArrayList<JavaFileObject>(visibleFiles.values());
+	}
+
 	/**
 	 * ClassLoader that can define classes from in-memory bytecode.
 	 * Used instead of reflection on ClassLoader.defineClass (blocked since JDK 16+).
 	 */
 	private static class MemoryClassLoader extends ClassLoader {
 
+		private final Map<String, MemoryJavaOutputFileObject> compiledFiles = new LinkedHashMap<>();
+
 		MemoryClassLoader(ClassLoader parent) {
 			super(parent);
 		}
 
-		Class<?> addClass(String name, byte[] bytes) {
-			return defineClass(name, bytes, 0, bytes.length);
+		void addCompiledFilesTo(Map<String, JavaFileObject> destination) {
+			for (Map.Entry<String, MemoryJavaOutputFileObject> entry : compiledFiles.entrySet()) {
+				destination.putIfAbsent(entry.getKey(), entry.getValue());
+			}
+		}
+
+		Class<?> addClass(MemoryJavaOutputFileObject output) {
+			byte[] bytes = output.toByteArray();
+			Class<?> generatedClass = defineClass(output.getClassName(), bytes, 0, bytes.length);
+			compiledFiles.put(output.getClassName(), output);
+			return generatedClass;
 		}
 
 	}
