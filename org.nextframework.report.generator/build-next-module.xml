@@ -6,6 +6,7 @@
 	<fileset id="project.source.dirs" dir=".">
 		<include name="src/**/*"/>
 		<include name="jasper-html-src/**/*"/>
+		<include name="resources/**/*"/>
 	</fileset>
-	
+
 </project>

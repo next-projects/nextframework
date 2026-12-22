@@ -276,6 +276,8 @@ Views bundled in JAR files:
 return new ClasspathModelAndView("org.nextframework.mymodule.view");
 ```
 
+Place the JSP at `resources/META-INF/resources/WEB-INF/org/nextframework/mymodule/view.jsp` in the module. The servlet container exposes it at `/WEB-INF/org/nextframework/mymodule/view.jsp` when the module is deployed as a JAR. An application can override it by placing its own JSP at that same web path; the application resource takes precedence over the JAR resource.
+
 ---
 
 ## Form Binding

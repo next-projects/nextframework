@@ -23,11 +23,6 @@
  */
 package org.nextframework.controller;
 
-import java.io.BufferedOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.net.URL;
 import java.util.Locale;
 
 import org.apache.commons.logging.Log;
@@ -38,6 +33,7 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 public class NextCompositeViewResolver extends InternalResourceViewResolver {
 
 	public static final String WEB_RESOURCE_URL_PREFIX = "web-resource:";
+	private static final String CLASSPATH_WEB_RESOURCE_PREFIX = "/WEB-INF/";
 
 	private static final Log log = org.apache.commons.logging.LogFactory.getLog(NextCompositeViewResolver.class);
 
@@ -68,24 +64,13 @@ public class NextCompositeViewResolver extends InternalResourceViewResolver {
 
 		if (viewName.startsWith("classpath:")) {
 			viewName = viewName.substring("classpath:".length());
-			String path = viewName.substring(0, viewName.lastIndexOf('.'));
-			URL resource = getServletContext().getResource("/WEB-INF/classes/" + viewName.replace('.', '/') + ".jsp");
-			if (resource == null) {
-				InputStream in = getClass().getClassLoader().getResourceAsStream(viewName.replace('.', '/') + ".jsp");
-				if (in == null) {
-					throw new RuntimeException("view not found " + viewName);
-				}
-				File dir = new File(getServletContext().getRealPath("/WEB-INF/classes/" + path.replace('.', '/')));
-				dir.mkdirs();
-				BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(getServletContext().getRealPath("/WEB-INF/classes/" + viewName.replace('.', '/') + ".jsp")));
-				int data;
-				while (((data = in.read()) >= 0)) {
-					out.write(data);
-				}
-				out.flush();
-				out.close();
+			String relativePath = viewName.replace('.', '/') + ".jsp";
+			String packagedView = CLASSPATH_WEB_RESOURCE_PREFIX + relativePath;
+			if (getServletContext().getResource(packagedView) != null) {
+				classpathView = packagedView;
+			} else {
+				throw new RuntimeException("view not found " + viewName);
 			}
-			classpathView = "/WEB-INF/classes/" + viewName.replace('.', '/') + ".jsp";
 		}
 
 		AbstractUrlBasedView view = (AbstractUrlBasedView) super.loadView(viewName, locale);
@@ -106,7 +91,7 @@ public class NextCompositeViewResolver extends InternalResourceViewResolver {
 				throw new RuntimeException(NextCompositeViewResolver.class.getName() + ": property baseViews não pode ser null");
 			}
 			for (String base : baseViews) {
-				if (getServletContext().getResourceAsStream(base) == null) {
+				if (getServletContext().getResource(base) == null) {
 					useBase = false;
 				} else {
 					useBase = true;
@@ -127,7 +112,7 @@ public class NextCompositeViewResolver extends InternalResourceViewResolver {
 		//url q seria usada
 		String previousURL = view.getUrl();
 		view.addStaticAttribute(parameterName, previousURL);
-		if (getServletContext().getResourceAsStream(previousURL) == null) {
+		if (getServletContext().getResource(previousURL) == null) {
 			log.warn("Página não existente: " + previousURL);
 		}
 
