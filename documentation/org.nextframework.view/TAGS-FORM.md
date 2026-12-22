@@ -256,6 +256,8 @@ When `ajaxUpload="true"`:
 - each selected file is uploaded first to `UploadFileServlet` (`/uploadfile`)
 - the file input is disabled before the final form submit to avoid multipart mode
 - the hidden field `<propertyName>_tempFileToken` stores the temporary file token
+- the token is registered in the HTTP session that uploaded or rendered the temporary file
+- the token remains valid for 24 hours; a scheduled task removes expired temporary files
 - if validation fails and the form is rendered again, the same file can be rebound from `_tempFileToken`
 - if the user selects a different file, the new upload overwrites the previous token
 

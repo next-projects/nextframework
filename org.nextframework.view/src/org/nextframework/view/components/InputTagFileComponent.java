@@ -48,7 +48,7 @@ public class InputTagFileComponent extends InputTagComponent {
 						if (Util.strings.isEmpty(tempFileTokenValue)) {
 							tempFileTokenValue = TempFileTokenSupport.createToken();
 						}
-						TempFileTokenSupport.persist(file, tempFileTokenValue);
+						TempFileTokenSupport.persist(file, tempFileTokenValue, inputTag.getRequest());
 					} catch (IOException e) {
 						throw new NextException(e);
 					}

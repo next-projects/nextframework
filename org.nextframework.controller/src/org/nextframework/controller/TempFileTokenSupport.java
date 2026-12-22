@@ -37,14 +37,18 @@ import org.nextframework.types.File;
 import org.nextframework.web.NextScheduleService;
 import org.nextframework.web.NextScheduledTaskRegistrar;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
 public class TempFileTokenSupport implements NextScheduledTaskRegistrar {
 
 	private static final String TEMP_UPLOADS_FOLDER = "tempFiles";
 	private static final String TEMP_UPLOAD_FILE_SUFFIX = ".next";
+	private static final String SESSION_TOKENS_ATTRIBUTE = TempFileTokenSupport.class.getName() + ".tokens";
 
 	private static final Pattern TOKEN_PATTERN = Pattern.compile("^[0-9a-fA-F\\-]{36}_\\d{13}$");
 	private static final int TEMP_FILES_CLEANUP_INTERVAL_MINUTES = 60;
-	private static final long TEMP_FILES_TTL_MILLIS = 360L * 60L * 1000L;
+	private static final long TEMP_FILES_TTL_MILLIS = 24L * 60L * 60L * 1000L;
 
 	public static File newFile(String fileClassName) {
 
@@ -79,14 +83,27 @@ public class TempFileTokenSupport implements NextScheduledTaskRegistrar {
 		return UUID.randomUUID().toString() + "_" + System.currentTimeMillis();
 	}
 
-	public static void persist(File value, String token) throws IOException {
+	public static String persist(File value, HttpServletRequest request) throws IOException {
+		String token = TempFileTokenSupport.createToken();
+		persist(value, token, request);
+		return token;
+	}
+
+	public static void persist(File value, String token, HttpServletRequest request) throws IOException {
 		validateToken(token);
 		java.io.File tempFile = getTempUploadFile(token);
 		TempFileUtils.writeObject(tempFile, value);
+		registerToken(request.getSession(), token);
 	}
 
-	public static File load(String token) {
+	public static File load(String token, HttpServletRequest request) {
+		if (!isTokenOwnedBySession(request, token)) {
+			throw new NextException("Token de arquivo temporário não pertence à sessão atual.");
+		}
 		validateToken(token);
+		if (isExpired(token, TEMP_FILES_TTL_MILLIS)) {
+			throw new NextException("Token de arquivo temporário expirado.");
+		}
 		java.io.File tempFile = getTempUploadFile(token);
 		return TempFileUtils.readObject(tempFile, File.class);
 	}
@@ -114,6 +131,36 @@ public class TempFileTokenSupport implements NextScheduledTaskRegistrar {
 
 	public static boolean isValidToken(String token) {
 		return token != null && TOKEN_PATTERN.matcher(token).matches();
+	}
+
+	private static boolean isTokenOwnedBySession(HttpServletRequest request, String token) {
+		if (!isValidToken(token)) {
+			return false;
+		}
+		HttpSession session = request.getSession(false);
+		if (session == null) {
+			return false;
+		}
+		synchronized (session) {
+			Set<String> tokens = getSessionTokens(session, false);
+			return tokens != null && tokens.contains(token);
+		}
+	}
+
+	private static void registerToken(HttpSession session, String token) {
+		synchronized (session) {
+			getSessionTokens(session, true).add(token);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Set<String> getSessionTokens(HttpSession session, boolean create) {
+		Set<String> tokens = (Set<String>) session.getAttribute(SESSION_TOKENS_ATTRIBUTE);
+		if (tokens == null && create) {
+			tokens = new HashSet<>();
+			session.setAttribute(SESSION_TOKENS_ATTRIBUTE, tokens);
+		}
+		return tokens;
 	}
 
 	public static void deleteTemporaryUploadFiles(WebRequestContext request) {
@@ -197,9 +244,13 @@ public class TempFileTokenSupport implements NextScheduledTaskRegistrar {
 		return isValidToken(token) ? token : null;
 	}
 
-	private long getTimestamp(String token) {
+	private static long getTimestamp(String token) {
 		validateToken(token);
 		return Long.parseLong(token.substring(token.lastIndexOf('_') + 1));
+	}
+
+	private static boolean isExpired(String token, long ttlMillis) {
+		return getTimestamp(token) <= System.currentTimeMillis() - ttlMillis;
 	}
 
 }

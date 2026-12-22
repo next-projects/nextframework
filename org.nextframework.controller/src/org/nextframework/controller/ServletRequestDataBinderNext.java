@@ -41,6 +41,9 @@ import org.springframework.validation.BindException;
 import org.springframework.web.bind.ServletRequestDataBinder;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
+
 /**
  * @author rogelgarcia | marcusareu
  * @since 31/01/2006
@@ -65,9 +68,20 @@ public class ServletRequestDataBinderNext extends ServletRequestDataBinder {
 	public static final String NULL_VALUE = "<null>";
 
 	BeanPropertyBindingResult beanPropertyBindingResult;
+	private HttpServletRequest servletRequest;
 
 	public ServletRequestDataBinderNext(Object target, String objectName) {
 		super(target, objectName);
+	}
+
+	@Override
+	public void bind(ServletRequest request) {
+		this.servletRequest = request instanceof HttpServletRequest ? (HttpServletRequest) request : null;
+		try {
+			super.bind(request);
+		} finally {
+			this.servletRequest = null;
+		}
 	}
 
 	//isso foi modificado e retornado ao estado original 
@@ -392,7 +406,10 @@ public class ServletRequestDataBinderNext extends ServletRequestDataBinder {
 				}
 				PropertyValue fieldPropertyValue = mpvs.getPropertyValue(fieldName);
 				if (fieldPropertyValue == null || shouldReuseFileValue(fieldPropertyValue.getValue())) {
-					File file = TempFileTokenSupport.load(tempFileToken);
+					if (servletRequest == null) {
+						throw new NextException("Não é possível vincular arquivo temporário sem uma requisição HTTP.");
+					}
+					File file = TempFileTokenSupport.load(tempFileToken, servletRequest);
 					mpvs.addPropertyValue(new PropertyValue(fieldName, file));
 				}
 			}

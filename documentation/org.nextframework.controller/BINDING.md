@@ -255,7 +255,7 @@ Binding precedence is:
 2. `_fileObject`
 3. regular request value / multipart field
 
-If the main request field is empty and `_tempFileToken` is present, `ServletRequestDataBinderNext` reloads the file from `TempFileTokenSupport`.
+If the main request field is empty and `_tempFileToken` is present, `ServletRequestDataBinderNext` reloads the file from `TempFileTokenSupport`. Tokens produced by the framework are registered in the creating HTTP session and binding rejects a token submitted from another session. Temporary tokens expire after 24 hours and cannot be loaded after that period; expired files are removed by the scheduled cleanup task.
 
 Example:
 

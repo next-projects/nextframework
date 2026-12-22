@@ -101,7 +101,7 @@ public class DownloadFileProvider {
 
 	protected Resource getTempFileTokenResource(HttpServletRequest request, String tempFileToken) {
 		try {
-			File file = TempFileTokenSupport.load(tempFileToken);
+			File file = TempFileTokenSupport.load(tempFileToken, request);
 			return file != null ? returnFile(file) : null;
 		} catch (NextException e) {
 			return null;

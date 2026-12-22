@@ -70,8 +70,7 @@ public class UploadFileServlet extends HttpServlet {
 			uploadData.setSize(filePart.getSize());
 			uploadData.setContent(readBytes(filePart.getInputStream()));
 
-			String token = TempFileTokenSupport.createToken();
-			TempFileTokenSupport.persist(uploadData, token);
+			String token = TempFileTokenSupport.persist(uploadData, req);
 
 			resp.setStatus(HttpServletResponse.SC_OK);
 			resp.setContentType("text/plain");
