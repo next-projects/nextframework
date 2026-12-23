@@ -296,6 +296,34 @@ public class ProductController extends CrudController<ProductFilter, Product> {
 
 ---
 
+## Signed list sorting
+
+CRUD list column tags sign their `orderBy` links. Register one
+`OrderBySigningKeyProvider` service before rendering a sortable list. For example,
+at application startup:
+
+```java
+byte[] key = Base64.getDecoder().decode(System.getenv("NEXT_ORDER_BY_KEY"));
+StaticServiceProvider.registerService(OrderBySigningKeyProvider.class, () -> key.clone());
+```
+
+Alternatively, register an implementation with Java ServiceLoader in
+`META-INF/services/org.nextframework.controller.crud.OrderBySigningKeyProvider`.
+
+Generate and store at least 32 random bytes for the key. Servers handling the
+same application must use the same key. The signed link is bound to the
+controller path and exact order value, so the controller rejects modified or
+unsigned sort requests. A request without `orderBy` keeps the default order.
+Do not expose a browser endpoint that signs an order value supplied by a user.
+
+`ColumnTag` and `PropertyTag` generate signed links automatically. Code that
+builds sort links directly can use `OrderBySignature.createLink(request, orderBy)`.
+If it builds the URL itself, it must include an `orderBySignature` generated with
+`OrderBySignature.sign(controllerPath, orderBy)`. The controller path must match
+the request path returned by `WebRequestContext.getRequestQuery()`.
+
+---
+
 ## Form Bean Pattern
 
 When form differs from entity:

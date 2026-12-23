@@ -57,10 +57,33 @@ public abstract class AbstractCrudController<FILTER extends ListViewFilter, FORM
 	@Override
 	protected void customValidation(WebRequestContext request, Object command, BindException errors, String action) {
 		super.customValidation(request, command, errors, action);
-		if (command instanceof ListViewFilter filter && request.getParameter("pageSize") != null) {
+		if (command instanceof ListViewFilter filter) {
+			validatePageSize(request, filter, errors);
+			validateOrderBy(request, filter, errors);
+		}
+	}
+
+	protected void validatePageSize(WebRequestContext request, ListViewFilter filter, BindException errors) {
+		if (request.getParameter("pageSize") != null) {
 			if (filter.getPageSize() < 1 || filter.getPageSize() > ListViewFilter.MAX_REQUEST_PAGE_SIZE) {
 				errors.rejectValue("pageSize", "pageSize", "Page size deve estar entre 1 e " + ListViewFilter.MAX_REQUEST_PAGE_SIZE);
 				filter.setPageSize(ListViewFilter.DEFAULT_PAGE_SIZE);
+			}
+		}
+	}
+
+	protected void validateOrderBy(WebRequestContext request, ListViewFilter filter, BindException errors) {
+		String requestedOrderBy = request.getParameter(OrderBySignature.ORDERBY_PARAMETER);
+		if (requestedOrderBy != null) {
+			boolean valid = requestedOrderBy.equals(filter.getOrderBy());
+			if (valid && !requestedOrderBy.isBlank()) {
+				String orderBySignature = request.getParameter(OrderBySignature.SIGNATURE_PARAMETER);
+				valid = OrderBySignature.verify(request.getRequestQuery(), requestedOrderBy, orderBySignature);
+			}
+			if (!valid) {
+				errors.rejectValue("orderBy", "orderBy", "Invalid list order");
+				filter.setOrderBy(null);
+				filter.setAsc(true);
 			}
 		}
 	}

@@ -27,10 +27,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import org.nextframework.controller.crud.OrderBySignature;
 import org.nextframework.core.web.NextWeb;
 import org.nextframework.util.Util;
 import org.nextframework.view.DataGridTag.Status;
-import org.nextframework.web.WebUtils;
 
 /**
  * @author rogelgarcia
@@ -111,15 +111,14 @@ public class ColumnTag extends BaseTag {
 					header = "";
 				}
 				dataGrid.onRenderColumnHeader(header);
-				if (order == null) {
+				if (order == null || order.isBlank()) {
 					String contents = doResizeColumnContents(header, dataGrid);
 					getOut().print("<th " + getDynamicAttributesToString(mapHeader) + ">");
 					dataGrid.onRenderColumnHeaderBody();
 					getOut().print(contents + "</th>");
 				} else {
-					String orderLink = getRequest().getContextPath() + NextWeb.getRequestContext().getRequestQuery() + "?orderBy=" + order;
-					//Verifica URL Sufix
-					orderLink = WebUtils.rewriteUrl(orderLink);
+					String controller = NextWeb.getRequestContext().getRequestQuery();
+					String orderLink = OrderBySignature.createLink(getRequest(), controller, order);
 					String contents = "<a class=\"order\" href=\"" + orderLink + "\">" + header + "</a>";
 					getOut().print("<th " + getDynamicAttributesToString(mapHeader) + ">");
 					dataGrid.onRenderColumnHeaderBody();

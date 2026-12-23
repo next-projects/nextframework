@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.nextframework.controller.crud.CrudContext;
+import org.nextframework.controller.crud.OrderBySignature;
 import org.nextframework.core.web.NextWeb;
 import org.nextframework.exception.NextException;
 import org.nextframework.service.ServiceFactory;
@@ -41,7 +42,6 @@ import org.nextframework.view.DataGridTag;
 import org.nextframework.view.GroupTag;
 import org.nextframework.view.PanelGridTag;
 import org.nextframework.view.PanelTag;
-import org.nextframework.web.WebUtils;
 
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
@@ -355,9 +355,8 @@ public class PropertyTag extends TemplateTag {
 	}
 
 	public String getOrderedHeader(String label, String order) {
-		String link = getRequest().getContextPath() + NextWeb.getRequestContext().getRequestQuery() + "?orderBy=" + order;
-		//Verifica URL Sufix
-		link = WebUtils.rewriteUrl(link);
+		String controller = NextWeb.getRequestContext().getRequestQuery();
+		String link = OrderBySignature.createLink(getRequest(), controller, order);
 		return "<a class=\"order\" href=\"" + link + "\">" + label + "</a>";
 	}
 

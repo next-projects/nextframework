@@ -66,7 +66,11 @@ public class WebUtils {
 	 * @return
 	 */
 	public static String rewriteUrl(String url) {
-		return ServiceFactory.getService(UrlRewriter.class).rewriteUrl(url);
+		return ServiceFactory.getService(UrlRewriter.class).rewriteUrl(url)
+				.replace("&", "&amp;")
+				.replace("\"", "&quot;")
+				.replace("<", "&lt;")
+				.replace(">", "&gt;");
 	}
 
 	public static boolean isSimpleResource(HttpServletRequest request) {
