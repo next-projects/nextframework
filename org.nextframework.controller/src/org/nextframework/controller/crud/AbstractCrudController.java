@@ -30,6 +30,7 @@ import org.nextframework.controller.Input;
 import org.nextframework.controller.MultiActionController;
 import org.nextframework.controller.OnErrors;
 import org.nextframework.core.web.WebRequestContext;
+import org.springframework.validation.BindException;
 import org.springframework.web.servlet.ModelAndView;
 
 /**
@@ -52,6 +53,17 @@ public abstract class AbstractCrudController<FILTER extends ListViewFilter, FORM
 	public static final String SAVE = "save";
 
 	public static final String DELETE = "delete";
+
+	@Override
+	protected void customValidation(WebRequestContext request, Object command, BindException errors, String action) {
+		super.customValidation(request, command, errors, action);
+		if (command instanceof ListViewFilter filter && request.getParameter("pageSize") != null) {
+			if (filter.getPageSize() < 1 || filter.getPageSize() > ListViewFilter.MAX_REQUEST_PAGE_SIZE) {
+				errors.rejectValue("pageSize", "pageSize", "Page size deve estar entre 1 e " + ListViewFilter.MAX_REQUEST_PAGE_SIZE);
+				filter.setPageSize(ListViewFilter.DEFAULT_PAGE_SIZE);
+			}
+		}
+	}
 
 	@DefaultAction
 	@Action(LIST)

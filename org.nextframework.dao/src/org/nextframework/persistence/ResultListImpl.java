@@ -46,6 +46,10 @@ public class ResultListImpl<E> implements ResultList<E> {
 
 	protected void init() {
 
+		if (pageAndOrder.getPageSize() <= 0) {
+			throw new IllegalArgumentException("pageSize must be greater than zero");
+		}
+
 		int numeroResultados = getCount();
 		pageAndOrder.setNumberOfResults(numeroResultados);
 

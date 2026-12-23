@@ -32,6 +32,8 @@ public class ListViewFilter implements PageAndOrder, Serializable {
 	private static final long serialVersionUID = 1L;
 
 	public static final String FILTER = "FILTER";
+	public static final int DEFAULT_PAGE_SIZE = 30;
+	public static final int MAX_REQUEST_PAGE_SIZE = 300;
 
 	protected String EVENT = "";
 
@@ -40,7 +42,7 @@ public class ListViewFilter implements PageAndOrder, Serializable {
 	protected String orderBy = "";
 	protected boolean asc = true;
 
-	protected int pageSize = 30;
+	protected int pageSize = DEFAULT_PAGE_SIZE;
 	protected int currentPage = 0;
 	protected int numberOfPages = 1;
 	protected int numberOfResults = 0;

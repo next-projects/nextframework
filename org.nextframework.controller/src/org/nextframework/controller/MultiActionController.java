@@ -887,6 +887,7 @@ public class MultiActionController extends AbstractController {
 		if (command.getClass().equals(Object.class)) {
 			return binder;
 		}
+
 		binder.bind(request.getServletRequest());
 		onCommandBind(binder, command);
 
